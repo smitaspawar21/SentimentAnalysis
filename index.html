@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Review Sentiment Analysis</title>
+  <style>
+    :root { --bg:#0b1020; --panel:#121a2e; --text:#eef2ff; --muted:#a8b3cc; --accent:#7c9cff; --border:#263451; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at top,#172746 0,#0b1020 55%); color:var(--text); display:flex; justify-content:center; padding:32px 16px; }
+    .wrap { width:min(900px,100%); }
+    header { text-align:center; margin:12px 0 30px; }
+    .badge { display:inline-block; padding:7px 12px; border:1px solid #35496f; border-radius:999px; color:#c5d3ff; background:#172541; font-size:13px; }
+    h1 { font-size:clamp(28px,5vw,42px); margin:15px 0 10px; letter-spacing:-1px; }
+    header p { color:var(--muted); line-height:1.6; margin:0 auto; max-width:650px; }
+    .card { background:rgba(18,26,46,.94); border:1px solid var(--border); border-radius:20px; padding:clamp(18px,4vw,30px); box-shadow:0 20px 50px rgba(0,0,0,.25); }
+    label { display:block; font-weight:600; margin-bottom:10px; }
+    textarea { width:100%; min-height:180px; resize:vertical; background:#0c1426; color:var(--text); border:1px solid #30415f; border-radius:12px; padding:15px; font:inherit; line-height:1.6; outline:none; }
+    textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(124,156,255,.15); }
+    .meta { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; margin:8px 2px 18px; gap:10px; }
+    button { border:0; border-radius:12px; padding:13px 18px; background:linear-gradient(135deg,#7895ff,#8b72e8); color:white; font-weight:700; font-size:15px; cursor:pointer; width:100%; transition:transform .15s,opacity .15s; }
+    button:hover { transform:translateY(-1px); } button:disabled { opacity:.5; cursor:not-allowed; }
+    .result { display:none; margin-top:22px; padding:20px; border-radius:15px; border:1px solid var(--border); background:#0c1426; }
+    .result.show { display:block; }
+    .label-result { font-size:24px; font-weight:800; margin-bottom:8px; }
+    .positive { color:#55d6a5; } .negative { color:#ff858f; }
+    .bar-bg { background:#263451; height:10px; border-radius:20px; overflow:hidden; margin:12px 0; }
+    .bar { height:100%; width:0; background:linear-gradient(90deg,#6e8cff,#55d6a5); transition:width .4s; }
+    .score-line { display:flex; justify-content:space-between; color:var(--muted); font-size:14px; }
+    .notice { color:#d6c995; font-size:13px; line-height:1.5; margin-top:18px; padding:12px; border-radius:10px; background:#292719; border:1px solid #49442b; }
+    footer { text-align:center; color:#8390aa; font-size:12px; margin:22px 0 10px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <span class="badge">Natural Language Processing · LSTM Project</span>
+      <h1>💬 Movie Review Sentiment Analysis</h1>
+      <p>Enter an English movie review and explore whether its overall sentiment appears positive or negative.</p>
+    </header>
+    <section class="card">
+      <label for="review">Your movie review</label>
+      <textarea id="review" placeholder="The movie was engaging, the story was brilliant, and the performances were excellent..."></textarea>
+      <div class="meta"><span>English reviews</span><span id="count">0 characters</span></div>
+      <button id="analyze">Analyze sentiment</button>
+      <div id="result" class="result" aria-live="polite">
+        <div id="resultLabel" class="label-result"></div>
+        <div id="resultText"></div>
+        <div class="bar-bg"><div id="bar" class="bar"></div></div>
+        <div class="score-line"><span>Estimated positive sentiment</span><strong id="score"></strong></div>
+      </div>
+      <div class="notice"><strong>Deployment note:</strong> This GitHub Pages version uses a simple word-based demonstration score. It does not run the trained TensorFlow LSTM model from the Python project. For real model predictions, deploy the Streamlit app on a Python hosting service or convert the model for browser inference.</div>
+    </section>
+    <footer>Movie Review Sentiment Analysis · Static GitHub Pages demo</footer>
+  </main>
+  <script>
+    const positiveWords = new Set(['good','great','excellent','amazing','awesome','wonderful','fantastic','brilliant','love','loved','enjoy','enjoyed','best','beautiful','fun','perfect','positive','masterpiece',' engaging','interesting','impressive','superb','favorite','favourite','recommend','heartwarming','entertaining','strong','success','successfully','thrilling','fresh','delightful']);
+    const negativeWords = new Set(['bad','terrible','awful','horrible','poor','boring','worst','hate','hated','disappoint','disappointing','disappointed','waste','ugly','negative','weak','dull','stupid','ridiculous','fail','failure','annoying','painful','mess','uninteresting','predictable','slow','overrated','forgettable']);
+    const negators = new Set(['not','no','never','hardly','barely','isnt','wasnt','dont','didnt','doesnt','cannot','cant']);
+    const review = document.getElementById('review');
+    const count = document.getElementById('count');
+    const result = document.getElementById('result');
+    review.addEventListener('input', () => count.textContent = `${review.value.length} characters`);
+    document.getElementById('analyze').addEventListener('click', () => {
+      const text = review.value.trim().toLowerCase();
+      if (!text) { alert('Please enter a review first.'); return; }
+      const words = text.match(/[a-z']+/g) || [];
+      let score = 0;
+      words.forEach((word, i) => {
+        let val = positiveWords.has(word) ? 1 : negativeWords.has(word) ? -1 : 0;
+        if (i > 0 && negators.has(words[i-1])) val *= -1;
+        score += val;
+      });
+      const normalized = Math.max(-1, Math.min(1, score / Math.max(3, words.length / 5)));
+      const positivePercent = Math.round((normalized + 1) * 50);
+      const isPositive = normalized >= 0;
+      const label = isPositive ? 'Positive sentiment' : 'Negative sentiment';
+      const resultLabel = document.getElementById('resultLabel');
+      resultLabel.textContent = isPositive ? '😊 ' + label : '😞 ' + label;
+      resultLabel.className = 'label-result ' + (isPositive ? 'positive' : 'negative');
+      document.getElementById('resultText').textContent = 'This is a rough word-based estimate, not an LSTM model prediction.';
+      document.getElementById('score').textContent = positivePercent + '%';
+      document.getElementById('bar').style.width = positivePercent + '%';
+      result.classList.add('show');
+    });
+  </script>
+</body>
+</html>
