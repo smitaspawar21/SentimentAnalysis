@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Sentiment Analysis Using LSTM project overview and GitHub deployment instructions">
+<title>Sentiment Analysis Using LSTM</title><style>
+:root{--navy:#14213d;--blue:#3157c8;--pale:#edf2ff;--ink:#202b3d;--muted:#647188;--line:#e3e8f0;--bg:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Arial,Helvetica,sans-serif}
+header{background:linear-gradient(120deg,#111d3b,#3157c8);color:#fff;padding:52px 22px}
+.wrap{max-width:920px;margin:auto}.kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#c8d5ff;font-weight:bold}
+h1{font-size:clamp(29px,5vw,44px);line-height:1.15;margin:12px 0}.subtitle{font-size:18px;color:#e2e9ff;max-width:720px}
+main{padding:28px 22px 60px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:23px;margin:17px auto;max-width:920px;box-shadow:0 7px 22px #14213d0a}
+h2{font-size:21px;margin:0 0 10px;color:var(--navy)}p{color:var(--muted);margin:8px 0}
+ul,ol{color:var(--muted);padding-left:23px}li{margin:5px 0}
+pre{background:#111d32;color:#e6edff;padding:17px;border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.55}
+code{font-family:Consolas,monospace;background:#f0f3f8;padding:2px 5px;border-radius:4px}
+.note{background:#fff8e8;border-left:4px solid #d59a28;padding:13px 15px;border-radius:7px;color:#684b12;margin-top:13px}
+.warning{background:#fff0f0;border-left-color:#c84444;color:#782828}
+.tag{display:inline-block;background:var(--pale);color:#2949a6;border-radius:20px;padding:4px 10px;margin:3px;font-size:12px;font-weight:bold}
+footer{text-align:center;color:#778196;padding:24px;font-size:13px}
+</style></head>
+<body><header><div class="wrap"><div class="kicker">Deep Learning Project</div><h1>Sentiment Analysis Using LSTM</h1><div class="subtitle">An LSTM model that classifies English movie reviews as Positive or Negative.</div></div></header>
+<main><div class="wrap">
+<section class="panel"><h2>Project Overview</h2><p>Use the IMDB movie-review dataset provided by TensorFlow/Keras. The model uses a 10,000-word vocabulary and pads review sequences to 200 tokens. Enter a review in the Streamlit app to estimate its sentiment.</p>
+<div><span class="tag">LSTM-based sequence modelling</span><span class="tag">Text preprocessing and sequence padding</span></div></section>
+<section class="panel"><h2>Dataset Structure</h2><pre>TensorFlow/Keras IMDB movie-review dataset</pre>
+<div class="note">No manual dataset folder is needed. The first training run downloads the IMDB dataset, so an internet connection is required.</div></section>
+<section class="panel"><h2>Project Features</h2><ul><li>LSTM-based sequence modelling</li><li>Text preprocessing and sequence padding</li><li>Positive/Negative sentiment prediction</li><li>Displays positive sentiment score</li></ul></section>
+<section class="panel"><h2>Run the Project Locally</h2><p>Open Anaconda Prompt and execute these commands from this project's existing folder:</p>
+<pre>conda create -n sentimentdl python=3.10 -y
+conda activate sentimentdl
+pip install -r requirements.txt
+python train.py
+python evaluate.py
+streamlit run app.py</pre>
+<p>Open the local Streamlit URL, normally <code>http://localhost:8501</code>. Stop the app with <code>CTRL+C</code>.</p></section>
+<section class="panel"><h2>GitHub Deployment</h2><ol>
+<li>Open your existing GitHub repository.</li>
+<li>Open this project's existing folder.</li>
+<li>Upload this <code>index.html</code> file into that same folder alongside <code>app.py</code>, <code>train.py</code>, <code>evaluate.py</code> and <code>requirements.txt</code>.</li>
+<li>Commit the changes to your repository's branch.</li>
+<li>Enable GitHub Pages in repository Settings if you want to publish the HTML page as a website. GitHub Pages can display this page, but it cannot run the Python application.</li>
+</ol><p>To host the interactive Streamlit application, deploy the existing <code>app.py</code> from GitHub using <a href="https://share.streamlit.io/" target="_blank" rel="noopener">Streamlit Community Cloud</a>.</p>
+<p><a href="https://github.com/new" target="_blank" rel="noopener">Create a GitHub repository</a></p></section>
+<section class="panel"><div class="note warning">The model was trained on English IMDB movie reviews. It may misunderstand sarcasm, mixed opinions or topics outside its training domain.</div></section>
+</div></main><footer>Deep Learning Project · Python · TensorFlow/Keras · Streamlit</footer></body></html>
